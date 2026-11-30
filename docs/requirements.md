@@ -4,7 +4,7 @@
 
 - **FR-1.** The extension must show a list of the Pi sessions that belong to the open workspace. These are the `*.jsonl` files in the session directory for the workspace root (see [Pi session storage](#pi-session-storage)).
 - **FR-2.** The extension must show the list in a view in the activity bar.
-- **FR-3.** For each session, the list must show the session name or ID, the start time, and the last activity time.
+- **FR-3.** Each session entry must show the time since the last activity and the cost (FR-8), then the session name or ID. When the view is too narrow, the name must be shortened first, so the time and cost stay visible. The time is "now", minutes, hours or days ("5m ago", "3h ago", "2d ago"); after a week, the date and hour ("Nov 23 14:00"). The tooltip must show the full name, the status, the start time and the last activity time.
 - **FR-4.** The extension must sort the list by last activity, with the newest session first.
 - **FR-5.** If the workspace has no sessions, the view must show the message "No Pi sessions for this workspace."
 - **FR-6.** The view must have a Refresh button that loads the list again.
@@ -29,7 +29,7 @@
 - **FR-16.** The extension must find the Pi CLI on the system `PATH`.
 - **FR-17.** The user must be able to set a different path to the Pi CLI in the extension settings.
 - **FR-18.** If the extension cannot find the Pi CLI, it must show an error message with a link to the settings.
-- **FR-19.** The extension must read session data in read-only mode. It must not change or delete session files. Changes to a session (FR-28) must go through the Pi CLI, which writes the file.
+- **FR-19.** The extension must read session data in read-only mode. It must not change or delete session files. Changes to a session (FR-28) must go through the Pi CLI, which writes the file. The one exception is removing a session (FR-41), because Pi has no command for it.
 
 ## Session actions
 
@@ -56,6 +56,11 @@
 - **FR-33.** The session list must show forks as a tree. A fork is listed under the session it was forked from, which Pi records as the file path in the header field `parentSession`. Forks of forks nest further. A fork whose parent is not in the list (deleted, or in another workspace) is shown at the top level. Each level is sorted by last activity (FR-4).
 - **FR-34.** The tooltip must show the parent session ("Forked from") and the number of direct forks.
 - **FR-35.** A fork starts with a copy of its parent's entries, with the same entry IDs and costs. The cost of a fork must count only the entries that are not in the parent file, so the workspace total (FR-11) counts each entry once. The tooltip must show the copied cost separately.
+
+## Remove
+
+- **FR-41.** The user must be able to remove a session from the session's context menu, or with Delete (⌘⌫ on macOS) in the session list. The extension must ask for confirmation, say how many forks the session has, and then move the session file to the system trash, so the user can restore it. Forks of a removed session move to the top level (FR-33).
+- **FR-42.** The extension must refuse to remove a session that is open in a terminal it opened, or whose status is Working (FR-30), because Pi may still write to it.
 
 ## Context view
 

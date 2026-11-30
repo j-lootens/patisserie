@@ -4,6 +4,7 @@ import { PiSession } from './sessions/types';
 import { BeachViewProvider } from './views/beachView';
 import { ContextTreeProvider, TEXT_SCHEME, TextDocumentProvider } from './views/contextTreeProvider';
 import { formatCost } from './views/format';
+import { removeSession } from './views/removeSession';
 import { SessionTreeProvider } from './views/sessionTreeProvider';
 
 const BEACH_VISIBLE = 'patisserie.beachVisible';
@@ -86,6 +87,12 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand('patisserie.renameSession', async (session?: PiSession) => {
 			const target = session ?? treeView.selection[0];
 			if (target && workspaceRoot && await renameSession(target, workspaceRoot)) {
+				provider.refresh();
+			}
+		}),
+		vscode.commands.registerCommand('patisserie.removeSession', async (session?: PiSession) => {
+			const target = session ?? treeView.selection[0];
+			if (target && await removeSession(target, provider.terminalFor(target.id) !== undefined, provider.forkCount(target.id))) {
 				provider.refresh();
 			}
 		}),

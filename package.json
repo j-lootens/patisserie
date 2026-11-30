@@ -2,7 +2,7 @@
   "name": "patisserie",
   "displayName": "Patisserie",
   "description": "Manage Pi sessions",
-  "version": "0.0.14",
+  "version": "0.0.15",
   "publisher": "j-lootens",
   "repository": {
     "type": "git",
@@ -117,6 +117,12 @@
         "title": "Close Beach",
         "icon": "$(close)",
         "category": "Pi"
+      },
+      {
+        "command": "patisserie.removeSession",
+        "title": "Remove Session…",
+        "icon": "$(trash)",
+        "category": "Pi"
       }
     ],
     "menus": {
@@ -166,6 +172,10 @@
         {
           "command": "patisserie.closeBeach",
           "when": "patisserie.beachVisible"
+        },
+        {
+          "command": "patisserie.removeSession",
+          "when": "false"
         }
       ],
       "view/item/context": [
@@ -188,6 +198,11 @@
           "command": "patisserie.renameSession",
           "when": "view == patisserie.sessions && viewItem == session",
           "group": "navigation@2"
+        },
+        {
+          "command": "patisserie.removeSession",
+          "when": "view == patisserie.sessions && viewItem == session",
+          "group": "z_remove"
         }
       ]
     },
@@ -205,6 +220,12 @@
       {
         "command": "patisserie.renameSession",
         "key": "f2",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.removeSession",
+        "key": "delete",
+        "mac": "cmd+backspace",
         "when": "focusedView == patisserie.sessions"
       }
     ]

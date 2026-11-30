@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { PiSession, SessionStatus } from '../sessions/types';
 import { SessionForest, buildSessionForest, getSessionDir, listSessions, sessionStatus } from '../sessions/sessionStore';
-import { formatCost, totalCost } from './format';
+import { formatAge, formatCost, totalCost } from './format';
 
 export interface SessionsLoadedEvent {
 	readonly sessions: readonly PiSession[];
@@ -71,15 +71,18 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<PiSession>, 
 	}
 
 	getTreeItem(session: PiSession): vscode.TreeItem {
-		const forks = this.forest.get(session.id)?.length ?? 0;
+		const forks = this.forkCount(session.id);
+		// Time and cost are the label and the title the description, because VS Code
+		// cuts the description first when space runs out: the title gives way.
 		const item = new vscode.TreeItem(
-			session.name || session.id,
+			`${formatAge(session.lastActivity, Date.now())} · ${formatCost(session.cost)}`,
 			forks > 0 ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.None,
 		);
 		item.id = session.id;
 		item.contextValue = 'session';
 		const status = sessionStatus(session, Date.now(), this.terminals.has(session.id));
-		item.description = status === 'inactive' ? formatCost(session.cost) : `${STATUS_LABELS[status]} · ${formatCost(session.cost)}`;
+		// The status shows as the icon, and in words in the tooltip.
+		item.description = session.name || session.id;
 		item.iconPath = STATUS_ICONS[status];
 		const tip = new vscode.MarkdownString(undefined, true);
 		tip.appendMarkdown(`**${escapeMd(session.name || session.id)}**\n\n`);
@@ -126,6 +129,11 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<PiSession>, 
 			this.loadEmitter.fire({ sessions: [], totalCost: undefined });
 			return [];
 		}
+	}
+
+	/** Number of direct forks of a session. */
+	forkCount(sessionId: string): number {
+		return this.forest.get(sessionId)?.length ?? 0;
 	}
 
 	/** Needed by `TreeView.reveal` for nested forks. */

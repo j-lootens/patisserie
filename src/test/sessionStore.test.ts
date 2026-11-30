@@ -2,6 +2,7 @@ import * as assert from 'node:assert';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { removalBlocker } from '../views/removeSession';
 import { WAITING_RECENT_MS, buildSessionForest, WORKING_STALE_MS, encodeCwd, getSessionDir, listSessions, parseSessionFile, sessionStatus } from '../sessions/sessionStore';
 
 const ENV_KEYS = ['PI_CODING_AGENT_SESSION_DIR', 'PI_CODING_AGENT_DIR'] as const;
@@ -259,5 +260,18 @@ suite('fork cost', () => {
 		assert.strictEqual(fork?.cost, 0.5);
 		assert.strictEqual(fork?.inheritedCost, 3);
 		assert.strictEqual(sessions.find(s => s.id === 'parent')?.cost, 3);
+	});
+});
+
+suite('removalBlocker', () => {
+	const session = (agentTurn: boolean, ageMs: number) => ({
+		id: 's', filePath: '/s/s.jsonl', startTime: new Date(0), lastActivity: new Date(Date.now() - ageMs), agentTurn,
+	});
+
+	test('blocks a session with an open terminal or still working, allows the rest', () => {
+		assert.match(removalBlocker(session(false, 60_000), Date.now(), true) ?? '', /terminal/);
+		assert.match(removalBlocker(session(true, 1000), Date.now(), false) ?? '', /working/);
+		assert.strictEqual(removalBlocker(session(false, 1000), Date.now(), false), undefined);
+		assert.strictEqual(removalBlocker(session(true, WORKING_STALE_MS + 1000), Date.now(), false), undefined);
 	});
 });

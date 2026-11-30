@@ -19,7 +19,7 @@
 
 ## Open in terminal
 
-- **FR-12.** If the user clicks a session, the extension must open a new VS Code terminal.
+- **FR-12.** A single click on a session must select it and show its context (FR-20). A double click, "Open in Terminal" in its context menu, or Enter in the session list must open it in a new VS Code terminal.
 - **FR-13.** The extension must start the Pi CLI in that terminal and resume the selected session with `pi --session <session-id>`.
 - **FR-14.** The terminal must use the workspace root as its working directory.
 - **FR-15.** The terminal name must include the session name or ID.

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { continueLatestSession, forkSession, newNamedSession, openSessionInTerminal, renameSession } from './pi/piCli';
 import { PiSession } from './sessions/types';
 import { BeachViewProvider } from './views/beachView';
+import { ClickTracker } from './views/clickTracker';
 import { ContextTreeProvider, TEXT_SCHEME, TextDocumentProvider } from './views/contextTreeProvider';
 import { formatCost } from './views/format';
 import { removeSession } from './views/removeSession';
@@ -25,6 +26,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const contextProvider = new ContextTreeProvider(texts, workspaceRoot);
 	const contextView = vscode.window.createTreeView('patisserie.context', { treeDataProvider: contextProvider });
 
+	const clicks = new ClickTracker();
 	const showContext = async (session: PiSession | undefined) => {
 		await contextProvider.setSession(session);
 		contextView.description = session ? session.name || session.id.slice(0, 8) : undefined;
@@ -70,7 +72,19 @@ export function activate(context: vscode.ExtensionContext) {
 				return forkSession(target, workspaceRoot);
 			}
 		}),
-		vscode.commands.registerCommand('patisserie.openSession', async (session: PiSession) => {
+		// A click selects a session, which shows its context; a double click opens it (FR-12).
+		vscode.commands.registerCommand('patisserie.sessionClicked', async (session: PiSession) => {
+			if (clicks.click(session.id, Date.now())) {
+				await vscode.commands.executeCommand('patisserie.openSession', session);
+			} else {
+				await showContext(session);
+			}
+		}),
+		vscode.commands.registerCommand('patisserie.openSession', async (clicked?: PiSession) => {
+			const session = clicked ?? treeView.selection[0];
+			if (!session) {
+				return;
+			}
 			// Bring an open terminal to the front instead of starting Pi twice on one session.
 			const open = provider.terminalFor(session.id);
 			if (open) {

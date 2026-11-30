@@ -2,7 +2,7 @@
   "name": "patisserie",
   "displayName": "Patisserie",
   "description": "Manage Pi sessions",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "publisher": "j-lootens",
   "repository": {
     "type": "git",
@@ -92,8 +92,9 @@
       },
       {
         "command": "patisserie.openSession",
-        "title": "Open Session in Terminal",
-        "category": "Pi"
+        "title": "Open in Terminal",
+        "category": "Pi",
+        "icon": "$(terminal)"
       },
       {
         "command": "patisserie.showContext",
@@ -180,6 +181,11 @@
       ],
       "view/item/context": [
         {
+          "command": "patisserie.openSession",
+          "when": "view == patisserie.sessions && viewItem == session",
+          "group": "navigation@0"
+        },
+        {
           "command": "patisserie.forkSession",
           "when": "view == patisserie.sessions && viewItem == session",
           "group": "navigation"
@@ -226,6 +232,11 @@
         "command": "patisserie.removeSession",
         "key": "delete",
         "mac": "cmd+backspace",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.openSession",
+        "key": "enter",
         "when": "focusedView == patisserie.sessions"
       }
     ]

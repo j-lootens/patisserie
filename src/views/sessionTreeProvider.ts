@@ -102,7 +102,7 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<PiSession>, 
 			tip.appendMarkdown(`\n\nForks: ${forks}`);
 		}
 		item.tooltip = tip;
-		item.command = { command: 'patisserie.openSession', title: 'Open Session', arguments: [session] };
+		item.command = { command: 'patisserie.sessionClicked', title: 'Select Session', arguments: [session] };
 		return item;
 	}
 

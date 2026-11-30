@@ -59,6 +59,8 @@ export interface SessionContext {
 	readonly tools: readonly ToolInfo[];
 	readonly models: readonly ModelInfo[];
 	readonly compactions: readonly CompactionInfo[];
+	/** Text of Pi's replies, in order; tool calls and thinking left out. */
+	readonly replies: readonly string[];
 }
 
 type Json = Record<string, unknown>;
@@ -133,6 +135,7 @@ export function parseSessionContext(text: string): SessionContext {
 	const tools = new Map<string, number>();
 	const models: ModelInfo[] = [];
 	const compactions: CompactionInfo[] = [];
+	const replies: string[] = [];
 
 	const resolve = (p: string) => (cwd && !path.isAbsolute(p) ? path.resolve(cwd, p) : p);
 
@@ -235,6 +238,10 @@ export function parseSessionContext(text: string): SessionContext {
 					break;
 				}
 				for (const block of message.content) {
+					if (isObject(block) && block.type === 'text' && typeof block.text === 'string' && block.text.trim()) {
+						replies.push(block.text);
+						continue;
+					}
 					if (!isObject(block) || block.type !== 'toolCall' || typeof block.name !== 'string') {
 						continue;
 					}
@@ -281,6 +288,7 @@ export function parseSessionContext(text: string): SessionContext {
 			.sort((a, b) => b.calls - a.calls || a.name.localeCompare(b.name)),
 		models,
 		compactions,
+		replies,
 	};
 }
 

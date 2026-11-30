@@ -89,6 +89,15 @@ suite('sessionContext', () => {
 		assert.strictEqual(ctx.compactions[0].tokensBefore, 12000);
 	});
 
+	test('collects reply text, without thinking or tool calls', () => {
+		assert.deepStrictEqual(parseSessionContext([
+			line({ type: 'message', id: '1', timestamp: '2026-11-01T10:00:00.000Z', message: {
+				role: 'assistant', timestamp: 0,
+				content: [{ type: 'thinking', thinking: 'hmm' }, { type: 'text', text: 'Done.' }, { type: 'toolCall', id: 't', name: 'bash', arguments: {} }],
+			} }),
+		].join('\n')).replies, ['Done.']);
+	});
+
 	test('empty or invalid input gives an empty context', () => {
 		const empty = parseSessionContext('garbage\n{"type":"message"}\n');
 		assert.strictEqual(empty.prompts.length, 0);

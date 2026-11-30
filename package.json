@@ -2,7 +2,7 @@
   "name": "patisserie",
   "displayName": "Patisserie",
   "description": "Manage Pi sessions",
-  "version": "0.0.14",
+  "version": "0.0.16",
   "publisher": "j-lootens",
   "repository": {
     "type": "git",
@@ -12,7 +12,8 @@
     "vscode": "^1.100.0"
   },
   "categories": [
-    "Other"
+    "AI",
+    "Chat"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -92,8 +93,9 @@
       },
       {
         "command": "patisserie.openSession",
-        "title": "Open Session in Terminal",
-        "category": "Pi"
+        "title": "Open in Terminal",
+        "category": "Pi",
+        "icon": "$(terminal)"
       },
       {
         "command": "patisserie.showContext",
@@ -103,7 +105,7 @@
       },
       {
         "command": "patisserie.renameSession",
-        "title": "Rename Session…",
+        "title": "Rename Session\u2026",
         "icon": "$(edit)",
         "category": "Pi"
       },
@@ -117,10 +119,27 @@
         "title": "Close Beach",
         "icon": "$(close)",
         "category": "Pi"
+      },
+      {
+        "command": "patisserie.removeSession",
+        "title": "Remove Session\u2026",
+        "icon": "$(trash)",
+        "category": "Pi"
+      },
+      {
+        "command": "patisserie.searchSessions",
+        "title": "Search Sessions\u2026",
+        "icon": "$(search)",
+        "category": "Pi"
       }
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "patisserie.searchSessions",
+          "when": "view == patisserie.sessions",
+          "group": "navigation@0"
+        },
         {
           "command": "patisserie.newSession",
           "when": "view == patisserie.sessions",
@@ -166,9 +185,18 @@
         {
           "command": "patisserie.closeBeach",
           "when": "patisserie.beachVisible"
+        },
+        {
+          "command": "patisserie.removeSession",
+          "when": "false"
         }
       ],
       "view/item/context": [
+        {
+          "command": "patisserie.openSession",
+          "when": "view == patisserie.sessions && viewItem == session",
+          "group": "navigation@0"
+        },
         {
           "command": "patisserie.forkSession",
           "when": "view == patisserie.sessions && viewItem == session",
@@ -188,6 +216,11 @@
           "command": "patisserie.renameSession",
           "when": "view == patisserie.sessions && viewItem == session",
           "group": "navigation@2"
+        },
+        {
+          "command": "patisserie.removeSession",
+          "when": "view == patisserie.sessions && viewItem == session",
+          "group": "z_remove"
         }
       ]
     },
@@ -205,6 +238,23 @@
       {
         "command": "patisserie.renameSession",
         "key": "f2",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.removeSession",
+        "key": "delete",
+        "mac": "cmd+backspace",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.openSession",
+        "key": "enter",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.searchSessions",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
         "when": "focusedView == patisserie.sessions"
       }
     ]

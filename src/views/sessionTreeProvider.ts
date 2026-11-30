@@ -131,6 +131,16 @@ export class SessionTreeProvider implements vscode.TreeDataProvider<PiSession>, 
 		}
 	}
 
+	/** All sessions of the last load, forks included. */
+	allSessions(): PiSession[] {
+		return [...this.forest.values()].flat();
+	}
+
+	/** The session with this ID from the last load, so the tree can reveal it. */
+	findById(sessionId: string): PiSession | undefined {
+		return this.allSessions().find(s => s.id === sessionId);
+	}
+
 	/** Number of direct forks of a session. */
 	forkCount(sessionId: string): number {
 		return this.forest.get(sessionId)?.length ?? 0;

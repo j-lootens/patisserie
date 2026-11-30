@@ -104,7 +104,7 @@
       },
       {
         "command": "patisserie.renameSession",
-        "title": "Rename Session…",
+        "title": "Rename Session\u2026",
         "icon": "$(edit)",
         "category": "Pi"
       },
@@ -121,13 +121,24 @@
       },
       {
         "command": "patisserie.removeSession",
-        "title": "Remove Session…",
+        "title": "Remove Session\u2026",
         "icon": "$(trash)",
+        "category": "Pi"
+      },
+      {
+        "command": "patisserie.searchSessions",
+        "title": "Search Sessions\u2026",
+        "icon": "$(search)",
         "category": "Pi"
       }
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "patisserie.searchSessions",
+          "when": "view == patisserie.sessions",
+          "group": "navigation@0"
+        },
         {
           "command": "patisserie.newSession",
           "when": "view == patisserie.sessions",
@@ -237,6 +248,12 @@
       {
         "command": "patisserie.openSession",
         "key": "enter",
+        "when": "focusedView == patisserie.sessions"
+      },
+      {
+        "command": "patisserie.searchSessions",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
         "when": "focusedView == patisserie.sessions"
       }
     ]

@@ -6,6 +6,8 @@ import { ClickTracker } from './views/clickTracker';
 import { ContextTreeProvider, TEXT_SCHEME, TextDocumentProvider } from './views/contextTreeProvider';
 import { formatCost } from './views/format';
 import { removeSession } from './views/removeSession';
+import { SearchIndex } from './sessions/sessionSearch';
+import { showSessionSearch } from './views/searchSessions';
 import { SessionTreeProvider } from './views/sessionTreeProvider';
 
 const BEACH_VISIBLE = 'patisserie.beachVisible';
@@ -27,6 +29,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const contextView = vscode.window.createTreeView('patisserie.context', { treeDataProvider: contextProvider });
 
 	const clicks = new ClickTracker();
+	const searchIndex = new SearchIndex();
 	const showContext = async (session: PiSession | undefined) => {
 		await contextProvider.setSession(session);
 		contextView.description = session ? session.name || session.id.slice(0, 8) : undefined;
@@ -104,6 +107,18 @@ export function activate(context: vscode.ExtensionContext) {
 				provider.refresh();
 			}
 		}),
+		vscode.commands.registerCommand('patisserie.searchSessions', () => showSessionSearch(
+			provider.allSessions(),
+			searchIndex,
+			// Select the session in the list, which shows its context.
+			session => {
+				const found = provider.findById(session.id);
+				if (found) {
+					void treeView.reveal(found, { select: true, focus: true });
+				}
+			},
+			session => vscode.commands.executeCommand('patisserie.openSession', session),
+		)),
 		vscode.commands.registerCommand('patisserie.removeSession', async (session?: PiSession) => {
 			const target = session ?? treeView.selection[0];
 			if (target && await removeSession(target, provider.terminalFor(target.id) !== undefined, provider.forkCount(target.id))) {

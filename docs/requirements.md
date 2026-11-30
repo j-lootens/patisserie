@@ -62,6 +62,11 @@
 - **FR-41.** The user must be able to remove a session from the session's context menu, or with Delete (⌘⌫ on macOS) in the session list. The extension must ask for confirmation, say how many forks the session has, and then move the session file to the system trash, so the user can restore it. Forks of a removed session move to the top level (FR-33).
 - **FR-42.** The extension must refuse to remove a session that is open in a terminal it opened, or whose status is Working (FR-30), because Pi may still write to it.
 
+## Search
+
+- **FR-43.** The session list title bar must have a "Search Sessions…" button, also on ⌘F (Ctrl+F) when the list has focus. It must search, as you type, the session names, user prompts, Pi's reply text and the paths of files Pi read or changed. The query must match as plain text, ignoring case.
+- **FR-44.** Each result must show the session, where the first match is (name, prompt, reply or file), how many texts match, the time since its last activity, and a one-line snippet around the match. Matches in the name come first, then prompts, replies and files, then the most recent sessions. Picking a result must select the session in the list and show its context; a button on the result must open it in a terminal. The extension must cache each session's text until its file changes.
+
 ## Context view
 
 - **FR-20.** The extension must show a Context view below the session list. When the user selects a session, or chooses "Show Context" on it, the view must show what that session used.
